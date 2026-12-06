@@ -3,8 +3,9 @@
 DDL Script: Create Gold Views (PostgreSQL)
 ===============================================================================
 Script Purpose:
-    This script creates views for the Gold layer in the data warehouse.
-    The Gold layer represents the final dimension and fact tables (Star Schema).
+    This script creates or replaces views for the Gold layer in the data
+    warehouse. The Gold layer represents the final dimension and fact tables
+    (Star Schema).
 
     Each view performs transformations and combines data from the Silver layer
     to produce a clean, enriched, and business-ready dataset.
@@ -19,9 +20,7 @@ CREATE SCHEMA IF NOT EXISTS gold;
 -- =============================================================================
 -- Create Dimension: gold.dim_customers
 -- =============================================================================
-DROP VIEW IF EXISTS gold.dim_customers;
-
-CREATE VIEW gold.dim_customers AS
+CREATE OR REPLACE VIEW gold.dim_customers AS
 SELECT
     ROW_NUMBER() OVER (ORDER BY cci.cst_id) AS customer_key, -- Surrogate key
     cci.cst_id                              AS customer_id,
@@ -45,9 +44,7 @@ LEFT JOIN silver.erp_loc_a101 ela
 -- =============================================================================
 -- Create Dimension: gold.dim_products
 -- =============================================================================
-DROP VIEW IF EXISTS gold.dim_products;
-
-CREATE VIEW gold.dim_products AS
+CREATE OR REPLACE VIEW gold.dim_products AS
 SELECT
     ROW_NUMBER() OVER (ORDER BY cpi.prd_start_dt, cpi.prd_key) AS product_key, -- Surrogate key
     cpi.prd_id                                                   AS product_id,
@@ -68,9 +65,7 @@ WHERE cpi.prd_end_dt IS NULL; -- Filter out all historical data
 -- =============================================================================
 -- Create Fact Table: gold.fact_sales
 -- =============================================================================
-DROP VIEW IF EXISTS gold.fact_sales;
-
-CREATE VIEW gold.fact_sales AS
+CREATE OR REPLACE VIEW gold.fact_sales AS
 SELECT
     csd.sls_ord_num  AS order_number,
     dp.product_key   AS product_key,
